@@ -26,11 +26,17 @@ function Get-AbrRepositoryInfo {
     param ()
     try {
         Write-PScriboMessage "Collecting Repository information from $($VBRBackupServer)."
-        $Repositories = $BkRepositories | Where-Object { $_.Type -notin @('SanSnapshotOnly', 'AmazonS3Compatible', 'WasabiS3', 'SmartObjectS3') } | Sort-Object -Property Name
+        $Repositories = @($BkRepositories | Where-Object { $_.Type -notin @('SanSnapshotOnly', 'AmazonS3Compatible', 'WasabiS3', 'SmartObjectS3') } | Sort-Object -Property Name)
 
         if ($BkRepositoriesScaleOuts) {
-            $Extents = $BkRepositoriesExtents | Where-Object { $_.Repository -in $BkRepositoriesScaleOuts } | Sort-Object -Property Name
-            $Repositories += $Extents.Repository
+            $ScaleOutIds = @($BkRepositoriesScaleOuts | Where-Object { $null -ne $_.Id } | ForEach-Object { $_.Id })
+            $Extents = $BkRepositoriesExtents | Where-Object {
+                $null -ne $_.Repository -and $null -ne $_.Repository.ParentId -and $_.Repository.ParentId -in $ScaleOutIds
+            } | Sort-Object -Property { $_.Repository.Name }
+
+            if ($Extents) {
+                $Repositories += @($Extents | ForEach-Object { $_.Repository })
+            }
         }
 
         if ($Repositories) {

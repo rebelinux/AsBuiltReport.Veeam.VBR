@@ -6,7 +6,7 @@ function Get-AbrVbrIOControlSetting {
     .DESCRIPTION
         Documents the configuration of Veeam VBR in Word/HTML/Text formats using PScribo.
     .NOTES
-        Version:        0.8.26
+        Version:        1.0.10
         Author:         AsBuiltReport Organization
         Twitter:        @asbuiltreport
         Github:         asbuiltreport
@@ -70,8 +70,7 @@ function Get-AbrVbrIOControlSetting {
                                 Section -Style NOTOCHeading5 -ExcludeFromTOC $LocalizedData.SubHeading {
                                     $OutObj = @()
                                     try {
-                                        $Datastores = Invoke-FindVBRViEntityWithTimeout -DatastoresAndVMsOnly | Where-Object { ($_.type -eq 'Datastore') }
-
+                                        $Datastores = Invoke-VBRCommandWithTimeout -ScriptBlock { Find-VBRViEntity -DatastoresAndVMs | Where-Object { ($_.type -eq 'Datastore') } } -TimeoutSeconds 60
                                     } catch {
                                         Write-PScriboMessage -IsWarning "Per Datastore Latency Control Options Section: $($_.Exception.Message)"
                                     }

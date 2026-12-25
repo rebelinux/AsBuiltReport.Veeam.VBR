@@ -22,7 +22,6 @@ function Get-AbrArchObjectRepoInfo {
     #>
     param ()
     try {
-        if ($InfoLevel.Infrastructure.BR -eq 0) { return }
         Write-PScriboMessage "Collecting Archive Object Repository information from $($VBRBackupServer)."
         if ($BkObjectRepoArchives) {
             $ArchObjRepositoriesInfo = $BkObjectRepoArchives | ForEach-Object {

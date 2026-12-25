@@ -91,7 +91,7 @@ function Get-AbrBackupCCPerTenantInfo {
                                     }
                                     SubTenant = & {
                                         $Guid = $_.Id.Guid
-                                        Get-VBRCloudSubTenant -Tenant $CloudObject | Where-Object { $_.Resources.ParentId.Guid -eq $Guid } | ForEach-Object {
+                                        $CloudSubTenants | Where-Object { $_.Resources.ParentId.Guid -eq $Guid } | ForEach-Object {
                                             $AditionalInfo = [PSCustomObject]@{
                                                 'Type' = $_.Type
                                                 'Repository Name' = $_.Resources.RepositoryFriendlyName

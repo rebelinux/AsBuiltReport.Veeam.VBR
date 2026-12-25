@@ -337,18 +337,20 @@ function Get-AbrInfraDiagram {
 
                 $VirtualNodesArray = @()
 
-                if ($vSphereObj) {
+                if ($ViClustersSubgraphNode) {
                     $VirtualNodesArray += $ViClustersSubgraphNode
-                    if ($ViStandAloneSubgraph) {
-                        $VirtualNodesArray += $ViStandAloneSubgraph
-                    }
                 }
 
-                if ($HyperVObj) {
+                if ($ViStandAloneSubgraph) {
+                    $VirtualNodesArray += $ViStandAloneSubgraph
+                }
+
+                if ($HvClustersSubgraphNode) {
                     $VirtualNodesArray += $HvClustersSubgraphNode
-                    if ($HvStandAloneNodesSubgraph) {
-                        $VirtualNodesArray += $HvStandAloneNodesSubgraph
-                    }
+                }
+
+                if ($HvStandAloneNodesSubgraph) {
+                    $VirtualNodesArray += $HvStandAloneNodesSubgraph
                 }
 
                 try {
@@ -760,7 +762,7 @@ function Get-AbrInfraDiagram {
             }
 
             # Veeam VBR elements point of connection (Dummy Nodes!)
-            $Node = @('VBRServerPointSpace', 'VBRProxyPoint', 'VBRProxyPointSpace', 'VBRRepoPoint')
+            $Node = @('VBRServerPointSpace', 'VBRProxyPoint', 'VBRProxyPointSpace', 'VBRRepoPoint', 'VBRStartPoint', 'VBREndPointSpace')
             $NodeEdge = @()
 
             $LastPoint = 'VBRRepoPoint'
@@ -801,8 +803,6 @@ function Get-AbrInfraDiagram {
 
             Node $Node -NodeScript { $_ } @{Label = { $_ } ; fontcolor = $NodeDebug.color; fillColor = $NodeDebug.style; shape = $NodeDebug.shape }
 
-            $NodeStartEnd = @('VBRStartPoint', 'VBREndPointSpace')
-            Node $NodeStartEnd -NodeScript { $_ } @{Label = { $_ }; fillColor = $Edgecolor; fontcolor = $NodeDebug.color; shape = 'point'; fixedsize = 'true'; width = .2 ; height = .2 }
             #---------------------------------------------------------------------------------------------#
             #                             Graphviz Rank Section                                           #
             #                     Rank allow to put Nodes on the same group level                         #
@@ -811,12 +811,11 @@ function Get-AbrInfraDiagram {
             #---------------------------------------------------------------------------------------------#
 
             # Put the dummy node in the same rank to be able to create a horizontal line
-            Rank $NodeStartEnd, $Node
+            Rank $Node
 
             #---------------------------------------------------------------------------------------------#
-            #                            Add-NodeEdge Section                                              #
-            #                   Edges define relationships between nodes                                   #
-            # https://github.com/AsBuiltReport/AsBuiltReport.Diagram/blob/dev/AsBuiltReport.Diagram/Src/Private/Add-NodeEdge.ps1 #
+            #                            Add-PointLine Section                                             #
+            #             Creates the straight line between the dummy nodes                               #
             #                      Graphviz: https://graphviz.org/docs/edges/                             #
             #---------------------------------------------------------------------------------------------#
 
@@ -824,15 +823,15 @@ function Get-AbrInfraDiagram {
             $LastPointMinLen = 30
             # Connect the Dummy Node in a straight line
             # VBRStartPoint --- VBRServerPointSpace --- VBRProxyPoint --- VBRProxyPointSpace --- VBRRepoPoint --- VBREndPointSpace
-            Add-NodeEdge -From VBRStartPoint -To VBRServerPointSpace -Arrowtail none -Arrowhead none -EdgeLength 25 -EdgeThickness 3 -EdgeColor $Edgecolor -GraphvizAttributes @{ style = 'filled' }
-            Add-NodeEdge -From VBRServerPointSpace -To VBRProxyPoint -Arrowtail none -Arrowhead none -EdgeLength 25 -EdgeThickness 3 -EdgeColor $Edgecolor -GraphvizAttributes @{ style = 'filled' }
-            if ($ProxiesVi -and $ProxiesHv -and $ProxiesNas ) {
-                Add-NodeEdge -From VBRProxyPoint -To VBRProxyPointSpace -Arrowtail none -Arrowhead none -EdgeLength 20 -EdgeThickness 3 -EdgeColor $Edgecolor -GraphvizAttributes @{ style = 'filled' }
-            } else {
-                Add-NodeEdge -From VBRProxyPoint -To VBRProxyPointSpace -Arrowtail none -Arrowhead none -EdgeLength 18 -EdgeThickness 3 -EdgeColor $Edgecolor -GraphvizAttributes @{ style = 'filled' }
-            }
-            Add-NodeEdge -From VBRProxyPointSpace -To VBRRepoPoint -Arrowtail none -Arrowhead none -EdgeLength 20 -EdgeThickness 3 -EdgeColor $Edgecolor -GraphvizAttributes @{ style = 'filled' }
-            Add-NodeEdge -From VBRRepoPoint -To VBRRepoPointSpace -Arrowtail none -Arrowhead none -EdgeLength 20 -EdgeThickness 3 -EdgeColor $Edgecolor -GraphvizAttributes @{ style = 'filled' }
+            Add-PointLine -NodeNames @(
+                'VBRStartPoint'
+                'VBRServerPointSpace'
+                'VBRProxyPoint'
+                'VBRProxyPointSpace'
+                'VBRRepoPoint'
+                'VBRRepoPointSpace'
+            ) -LineColor $Edgecolor -LineWidth 3 -LineLength 20 -Arrowtail none -Arrowhead none `
+                -GraphvizAttributes @{ style = 'filled' } -Rank $false -IconDebug $IconDebug
 
             # Connect the available Points
             $index = 0
@@ -867,11 +866,11 @@ function Get-AbrInfraDiagram {
             }
 
             # Connect vCenter Servers Cluster to the Dummy line
-            if ($ViClustersSubgraphNode -or $HvClustersSubgraphNode) {
+            if ($VirtualNodesArraySubgraphNode) {
                 Add-NodeEdge -From Proxies -To VirtualInfra -EdgeStyle dashed -Arrowtail dot -Arrowhead dot -EdgeLength 1 -EdgeThickness 3 -EdgeColor $Edgecolor
             }
 
-            if ($RepositoriesNode) {
+            if ($OnpremStorageSubgraphNode) {
                 # Connect Veeam Repository to the Dummy line
                 Add-NodeEdge -From VBRRepoPoint -To Repositories -EdgeStyle dashed -Arrowtail none -Arrowhead dot -EdgeLength 1 -EdgeThickness 3 -EdgeColor $Edgecolor
 

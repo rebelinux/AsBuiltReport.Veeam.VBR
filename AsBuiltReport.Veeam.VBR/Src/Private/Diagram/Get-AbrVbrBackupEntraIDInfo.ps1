@@ -22,7 +22,6 @@ function Get-AbrBackupEntraIDInfo {
     process {
         Write-PScriboMessage "Collecting Entra ID information from $($VBRBackupServer)."
         try {
-            if ($InfoLevel.Inventory.EntraID -eq 0) { return }
             $EntraIDInfo = @()
             if ($EntraIDObjs) {
                 foreach ($EntraID in $EntraIDObjs) {

@@ -21,13 +21,13 @@ function Get-AbrBackupvSphereInfo {
     )
     process {
         try {
-            $HyObjs = $VbrManagedServer | Where-Object { $_.Type -eq 'VC' }
+            $HyObjs = $VbrManagedServers | Where-Object { $_.Type -eq 'VC' }
             $HyObjsInfo = @()
             if ($HyObjs) {
                 foreach ($HyObj in $HyObjs) {
                     Write-Verbose -Message "Collecting vSphere HyperVisor information from $($HyObj.Name)."
                     try {
-                        $ESXis = Invoke-FindVBRViEntityWithTimeout -Server $HyObj.Name -HostsAndClustersOnly | Where-Object { ($_.type -eq 'esx') }
+                        $ESXis = Invoke-VBRCommandWithTimeout -ScriptBlock { param($Server) Find-VBRViEntity -Server $Server -HostsAndClusters | Where-Object { ($_.type -eq 'esx') } } -ArgumentList $HyObj.Name -TimeoutSeconds 60
 
                         $Rows = @{
                             IP = Get-AbrNodeIP -Hostname $HyObj.Info.DnsName
@@ -42,7 +42,7 @@ function Get-AbrBackupvSphereInfo {
                             Label = Add-NodeIcon -Name $HyObj.Name -IconType 'VBR_vCenter_Server' -Align 'Center' -Rows $Rows -ImagesObj $Images -IconDebug $IconDebug -FontSize 18 -FontBold -TableBackgroundColor $MainGraphBGColor -CellBackgroundColor $MainGraphBGColor -FontColor $Fontcolor
                             AditionalInfo = $Rows
                             Childs = & {
-                                $VIClusters = Invoke-FindVBRViEntityWithTimeout -Server $HyObj.Name -HostsAndClustersOnly | Where-Object { ($_.type -eq 'cluster') }
+                                $VIClusters = Invoke-VBRCommandWithTimeout -ScriptBlock { param($Server) Find-VBRViEntity -Server $Server -HostsAndClusters | Where-Object { ($_.type -eq 'cluster') } } -ArgumentList $HyObj.Name -TimeoutSeconds 60
 
                                 foreach ($Cluster in $VIClusters) {
                                     [PSCustomObject]@{

@@ -37,7 +37,6 @@ function Get-AbrVbrBackupjobHyperV {
                         if ($VMcounts = $BackupJobs | Where-Object { $_.TypeToString -eq 'Hyper-V Backup' -or $_.TypeToString -eq 'Hyper-V Backup Copy' }) {
                             foreach ($VMcount in $VMcounts) {
                                 try {
-
                                     $inObj = [ordered] @{
                                         $LocalizedData.Name = $VMcount.Name
                                         $LocalizedData.CreationTime = $VMcount.CreationTime

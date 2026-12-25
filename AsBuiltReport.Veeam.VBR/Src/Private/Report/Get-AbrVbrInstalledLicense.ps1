@@ -6,7 +6,7 @@ function Get-AbrVbrInstalledLicense {
     .DESCRIPTION
         Documents the configuration of Veeam VBR in Word/HTML/Text formats using PScribo.
     .NOTES
-        Version:        1.0.3
+        Version:        1.0.10
         Author:         AsBuiltReport Organization
         Twitter:        @asbuiltreport
         Github:         asbuiltreport
@@ -111,9 +111,7 @@ function Get-AbrVbrInstalledLicense {
                             $chartLabels = [string[]]$sampleData.Category
                             $chartValues = [double[]]$sampleData.Value
 
-                            $statusCustomPalette = @('#DFF0D0', '#FFF3C4', '#FECDD1', '#ADACAF')
-
-                            $chartFileItem = New-PieChart -Title ' ' -Values $chartValues -Labels $chartLabels -EnableCustomColorPalette -CustomColorPalette $statusCustomPalette -Width 600 -Height 400 -Format base64 -EnableLegend -LegendOrientation Vertical -LegendAlignment UpperRight -TitleFontBold -TitleFontSize 16
+                            $chartFileItem = New-PieChart -Title ' ' -Values $chartValues -Labels $chartLabels -ColorPalette AsBuiltReportStatus -Width 600 -Height 400 -Format base64 -EnableLegend -LegendOrientation Vertical -LegendAlignment UpperRight -TitleFontBold -TitleFontSize 16
 
                         } catch {
                             Write-PScriboMessage -IsWarning "Instance License Usage chart section: $($_.Exception.Message)"
@@ -168,9 +166,7 @@ function Get-AbrVbrInstalledLicense {
                                                     $chartValues += $VbrLicenses.InstanceLicenseSummary.LicensedInstancesNumber - ($chartValues | Measure-Object -Sum).Sum
                                                 }
 
-                                                $statusCustomPalette = @('#DFF0D0', '#FFF3C4', '#FECDD1', '#ADACAF', '#C5E1A5', '#B3E5FC', '#F8BBD0', '#E1BEE7', '#D1C4E9', '#C8E6C9')
-
-                                                $chartFileItem = New-SingleStackedBarChart -Title ' ' -Values $chartValues -AreaOrientation Horizontal -Label 'Type' -EnableCustomColorPalette -CustomColorPalette $statusCustomPalette -Width 600 -Height 200 -Format base64 -EnableLegend -LegendOrientation Horizontal -LegendAlignment UpperCenter -TitleFontBold -TitleFontSize 16 -LegendCategories $chartLabels
+                                                $chartFileItem = New-SingleStackedBarChart -Title ' ' -Values $chartValues -AreaOrientation Horizontal -Label 'Type' -ColorPalette AsBuiltReportSequential -Width 600 -Height 200 -Format base64 -EnableLegend -LegendOrientation Horizontal -LegendAlignment UpperCenter -TitleFontBold -TitleFontSize 16 -LegendCategories $chartLabels
 
                                             } catch {
                                                 Write-PScriboMessage -IsWarning "Instance License Usage chart section: $($_.Exception.Message)"
@@ -225,9 +221,7 @@ function Get-AbrVbrInstalledLicense {
                             $chartLabels = [string[]]$sampleData.Category
                             $chartValues = [double[]]$sampleData.Value
 
-                            $statusCustomPalette = @('#DFF0D0', '#FFF3C4', '#FECDD1', '#ADACAF')
-
-                            $chartFileItem = New-PieChart -Title ' ' -Values $chartValues -Labels $chartLabels -EnableCustomColorPalette -CustomColorPalette $statusCustomPalette -Width 600 -Height 400 -Format base64 -EnableLegend -LegendOrientation Vertical -LegendAlignment UpperRight -TitleFontBold -TitleFontSize 16
+                            $chartFileItem = New-PieChart -Title ' ' -Values $chartValues -Labels $chartLabels -ColorPalette AsBuiltReportStatus -Width 600 -Height 400 -Format base64 -EnableLegend -LegendOrientation Vertical -LegendAlignment UpperRight -TitleFontBold -TitleFontSize 16
                         } catch {
                             Write-PScriboMessage -IsWarning "CPU Socket Usage chart section: $($_.Exception.Message)"
                         }
@@ -277,9 +271,7 @@ function Get-AbrVbrInstalledLicense {
                             $chartLabels = [string[]]$sampleData.Category
                             $chartValues = [double[]]$sampleData.Value
 
-                            $statusCustomPalette = @('#DFF0D0', '#FFF3C4', '#FECDD1', '#ADACAF')
-
-                            $chartFileItem = New-PieChart -Title ' ' -Values $chartValues -Labels $chartLabels -EnableCustomColorPalette -CustomColorPalette $statusCustomPalette -Width 600 -Height 400 -Format base64 -EnableLegend -LegendOrientation Vertical -LegendAlignment UpperRight -TitleFontBold -TitleFontSize 16
+                            $chartFileItem = New-PieChart -Title ' ' -Values $chartValues -Labels $chartLabels -ColorPalette AsBuiltReportStatus -Width 600 -Height 400 -Format base64 -EnableLegend -LegendOrientation Vertical -LegendAlignment UpperRight -TitleFontBold -TitleFontSize 16
                         } catch {
                             Write-PScriboMessage -IsWarning "Capacity License Usage chart section: $($_.Exception.Message)"
                         }

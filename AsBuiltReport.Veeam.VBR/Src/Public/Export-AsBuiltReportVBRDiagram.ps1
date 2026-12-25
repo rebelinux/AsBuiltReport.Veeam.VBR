@@ -286,6 +286,7 @@ function Export-AsBuiltReportVBRDiagram {
             # Get-AbrVbrDiagrammer can resolve them via PowerShell's scope chain.
             try {
                 Get-AbrVbrServerConnection
+                Get-AbrVbrCacheObject
             } catch {
                 Write-Warning "Export-AsBuiltReportVBRDiagram: Failed to connect to '$System' - $($_.Exception.Message)"
                 continue

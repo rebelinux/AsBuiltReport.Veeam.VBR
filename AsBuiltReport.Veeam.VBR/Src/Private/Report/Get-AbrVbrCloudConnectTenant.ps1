@@ -6,7 +6,7 @@ function Get-AbrVbrCloudConnectTenant {
     .DESCRIPTION
         Documents the configuration of Veeam VBR in Word/HTML/Text formats using PScribo.
     .NOTES
-        Version:        1.0.3
+        Version:        1.0.10
         Author:         AsBuiltReport Organization
         Twitter:        @asbuiltreport
         Github:         asbuiltreport
@@ -377,10 +377,11 @@ function Get-AbrVbrCloudConnectTenant {
                                                     }
                                                 }
                                                 try {
-                                                    if ($CloudSubTenantFiltered = $CloudSubTenants | Where-Object { $_.TenantId -eq $CloudObject.Id } | Sort-Object -Property Name) {
+                                                    $CloudSubTenantFiltered = $CloudSubTenants | Where-Object { $_.TenantId -eq $CloudObject.Id } | Sort-Object -Property Name
+                                                    if ($CloudSubTenantFiltered) {
                                                         Section -ExcludeFromTOC -Style NOTOCHeading6 $LocalizedData.SubTenants {
                                                             $OutObj = @()
-                                                            foreach ($CloudSubTenant in $CloudSubTenants) {
+                                                            foreach ($CloudSubTenant in $CloudSubTenantFiltered) {
                                                                 try {
 
                                                                     $inObj = [ordered] @{
