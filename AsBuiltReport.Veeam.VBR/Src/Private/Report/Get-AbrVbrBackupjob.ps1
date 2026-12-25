@@ -91,7 +91,7 @@ function Get-AbrVbrBackupjob {
                     $chartLabels = [string[]]$sampleData.Keys
                     $chartValues = [double[]]$sampleData.Values
 
-                    $chartFileItem = New-BarChart -Title $LocalizedData.ChartTitle -Values $chartValues -Labels $chartLabels -LabelXAxis 'Status' -LabelYAxis 'Results' -EnableCustomColorPalette -ColorPalette AsBuiltReportStatus -Width 600 -Height 400 -Format base64 -EnableLegend -LegendOrientation Horizontal -LegendAlignment UpperCenter -AxesMarginsTop 0.5 -TitleFontBold -TitleFontSize 16
+                    $chartFileItem = New-BarChart -Title $LocalizedData.ChartTitle -Values $chartValues -Labels $chartLabels -LabelXAxis 'Status' -LabelYAxis 'Results' -ColorPalette AsBuiltReportStatus -Width 600 -Height 400 -Format base64 -EnableLegend -LegendOrientation Horizontal -LegendAlignment UpperCenter -AxesMarginsTop 0.5 -TitleFontBold -TitleFontSize 16
 
                 } catch {
                     Write-PScriboMessage -IsWarning "Backup Jobs chart section: $($_.Exception.Message)"
